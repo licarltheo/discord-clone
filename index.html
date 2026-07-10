@@ -1,0 +1,864 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Discord Clone</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background-color: #36393f;
+            color: #dcddde;
+            height: 100vh;
+            overflow: hidden;
+        }
+
+        .app-container {
+            display: flex;
+            height: 100vh;
+        }
+
+        /* Server Sidebar */
+        .server-sidebar {
+            width: 72px;
+            background-color: #202225;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding-top: 12px;
+            overflow-y: auto;
+        }
+
+        .server-icon {
+            width: 48px;
+            height: 48px;
+            background-color: #5865f2;
+            border-radius: 50%;
+            margin-bottom: 8px;
+            cursor: pointer;
+            transition: all 0.2s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            color: white;
+            font-size: 18px;
+        }
+
+        .server-icon:hover {
+            border-radius: 16px;
+            background-color: #5865f2;
+        }
+
+        .server-icon.active {
+            border-radius: 16px;
+            background-color: #5865f2;
+        }
+
+        .server-icon.home {
+            background-color: #36393f;
+            border-radius: 50%;
+        }
+
+        .server-icon.home:hover {
+            border-radius: 16px;
+            background-color: #36393f;
+        }
+
+        .server-icon.home.active {
+            border-radius: 16px;
+            background-color: #36393f;
+        }
+
+        .separator {
+            width: 32px;
+            height: 2px;
+            background-color: #4f545c;
+            margin: 8px 0;
+        }
+
+        /* Channel Sidebar */
+        .channel-sidebar {
+            width: 240px;
+            background-color: #2f3136;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .server-header {
+            height: 48px;
+            padding: 0 16px;
+            display: flex;
+            align-items: center;
+            font-weight: bold;
+            font-size: 16px;
+            border-bottom: 1px solid #202225;
+            cursor: pointer;
+        }
+
+        .server-header:hover {
+            background-color: #35373c;
+        }
+
+        .channel-list {
+            flex: 1;
+            padding: 16px 8px;
+            overflow-y: auto;
+        }
+
+        .channel-category {
+            font-size: 12px;
+            font-weight: bold;
+            color: #8e9297;
+            margin: 16px 0 8px 8px;
+            text-transform: uppercase;
+        }
+
+        .channel-item {
+            padding: 6px 8px;
+            margin: 2px 0;
+            border-radius: 4px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .channel-item:hover {
+            background-color: #35373c;
+        }
+
+        .channel-item.active {
+            background-color: #404249;
+        }
+
+        .channel-item .icon {
+            font-size: 18px;
+        }
+
+        .channel-item .name {
+            font-size: 14px;
+        }
+
+        .channel-item .unread {
+            margin-left: auto;
+            background-color: #ed4245;
+            color: white;
+            font-size: 11px;
+            padding: 2px 6px;
+            border-radius: 10px;
+        }
+
+        .user-panel {
+            height: 52px;
+            background-color: #292b2f;
+            padding: 0 16px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .user-avatar {
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            background-color: #5865f2;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            color: white;
+        }
+
+        .user-info {
+            flex: 1;
+        }
+
+        .user-name {
+            font-weight: bold;
+            font-size: 14px;
+        }
+
+        .user-status {
+            font-size: 12px;
+            color: #8e9297;
+        }
+
+        /* Main Chat Area */
+        .chat-area {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            background-color: #36393f;
+        }
+
+        .chat-header {
+            height: 48px;
+            padding: 0 16px;
+            display: flex;
+            align-items: center;
+            border-bottom: 1px solid #202225;
+            gap: 8px;
+        }
+
+        .chat-header .icon {
+            font-size: 24px;
+        }
+
+        .chat-header .name {
+            font-weight: bold;
+            font-size: 16px;
+        }
+
+        .chat-header .description {
+            font-size: 12px;
+            color: #8e9297;
+            margin-left: 8px;
+        }
+
+        .messages-container {
+            flex: 1;
+            padding: 16px;
+            overflow-y: auto;
+        }
+
+        .message {
+            display: flex;
+            gap: 16px;
+            margin-bottom: 16px;
+        }
+
+        .message-avatar {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background-color: #5865f2;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            color: white;
+            flex-shrink: 0;
+        }
+
+        .message-content {
+            flex: 1;
+        }
+
+        .message-header {
+            display: flex;
+            align-items: baseline;
+            gap: 8px;
+            margin-bottom: 4px;
+        }
+
+        .message-author {
+            font-weight: bold;
+            color: #ffffff;
+        }
+
+        .message-timestamp {
+            font-size: 12px;
+            color: #8e9297;
+        }
+
+        .message-text {
+            color: #dcddde;
+            line-height: 1.5;
+            word-wrap: break-word;
+        }
+
+        .message-text pre {
+            background-color: #2f3136;
+            padding: 12px;
+            border-radius: 4px;
+            overflow-x: auto;
+            margin-top: 8px;
+        }
+
+        .message-text code {
+            background-color: #2f3136;
+            padding: 2px 6px;
+            border-radius: 3px;
+            font-family: 'Consolas', 'Monaco', monospace;
+            font-size: 13px;
+        }
+
+        .message-text blockquote {
+            border-left: 4px solid #5865f2;
+            padding-left: 12px;
+            margin: 8px 0;
+            color: #b9bbbe;
+        }
+
+        .message-text a {
+            color: #00a8fc;
+            text-decoration: none;
+        }
+
+        .message-text a:hover {
+            text-decoration: underline;
+        }
+
+        .message-image {
+            max-width: 100%;
+            border-radius: 4px;
+            margin-top: 8px;
+        }
+
+        .message-image img {
+            max-width: 100%;
+            border-radius: 4px;
+        }
+
+        .message-actions {
+            display: flex;
+            gap: 8px;
+            margin-top: 8px;
+            opacity: 0;
+            transition: opacity 0.2s;
+        }
+
+        .message:hover .message-actions {
+            opacity: 1;
+        }
+
+        .message-action {
+            background: none;
+            border: none;
+            color: #8e9297;
+            cursor: pointer;
+            font-size: 16px;
+            padding: 4px;
+            border-radius: 4px;
+        }
+
+        .message-action:hover {
+            background-color: #35373c;
+            color: #dcddde;
+        }
+
+        .message-action.liked {
+            color: #ed4245;
+        }
+
+        /* Message Input */
+        .message-input-container {
+            padding: 0 16px 24px 16px;
+        }
+
+        .message-input-wrapper {
+            background-color: #404249;
+            border-radius: 8px;
+            padding: 0 16px;
+        }
+
+        .message-input {
+            width: 100%;
+            background: none;
+            border: none;
+            color: #dcddde;
+            padding: 12px 0;
+            font-size: 16px;
+            resize: none;
+            outline: none;
+            max-height: 200px;
+        }
+
+        .message-input::placeholder {
+            color: #72767d;
+        }
+
+        .input-actions {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 8px 0;
+        }
+
+        .input-buttons {
+            display: flex;
+            gap: 8px;
+        }
+
+        .input-button {
+            background: none;
+            border: none;
+            color: #b9bbbe;
+            cursor: pointer;
+            font-size: 20px;
+            padding: 4px;
+            border-radius: 4px;
+            transition: all 0.2s;
+        }
+
+        .input-button:hover {
+            background-color: #35373c;
+            color: #dcddde;
+        }
+
+        .input-button.send {
+            color: #00a8fc;
+        }
+
+        .input-button.send:hover {
+            background-color: #00a8fc;
+            color: white;
+        }
+
+        /* Members Sidebar */
+        .members-sidebar {
+            width: 240px;
+            background-color: #2f3136;
+            padding: 16px 8px;
+            overflow-y: auto;
+        }
+
+        .member-category {
+            font-size: 12px;
+            font-weight: bold;
+            color: #8e9297;
+            margin: 16px 0 8px 8px;
+            text-transform: uppercase;
+        }
+
+        .member-item {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 6px 8px;
+            border-radius: 4px;
+            cursor: pointer;
+        }
+
+        .member-item:hover {
+            background-color: #35373c;
+        }
+
+        .member-avatar {
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            background-color: #5865f2;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            color: white;
+            font-size: 14px;
+        }
+
+        .member-status {
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            margin-left: auto;
+        }
+
+        .member-status.online {
+            background-color: #23a559;
+        }
+
+        .member-status.idle {
+            background-color: #f0b232;
+        }
+
+        .member-status.dnd {
+            background-color: #f23f43;
+        }
+
+        .member-status.offline {
+            background-color: #80848e;
+        }
+
+        .member-name {
+            font-size: 14px;
+        }
+
+        .member-name.admin {
+            color: #ed4245;
+        }
+
+        .member-name.mod {
+            color: #5865f2;
+        }
+
+        /* Scrollbar */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: #2f3136;
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: #202225;
+            border-radius: 4px;
+        }
+
+        ::-webkit-scrollbar-thumb:hover {
+            background: #15171a;
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .server-sidebar {
+                width: 56px;
+            }
+
+            .channel-sidebar {
+                width: 200px;
+            }
+
+            .members-sidebar {
+                display: none;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="app-container">
+        <!-- Server Sidebar -->
+        <div class="server-sidebar">
+            <div class="server-icon home active" data-server="home">🏠</div>
+            <div class="separator"></div>
+            <div class="server-icon" data-server="gaming">🎮</div>
+            <div class="server-icon" data-server="dev">💻</div>
+            <div class="server-icon" data-server="music">🎵</div>
+            <div class="server-icon" data-server="art">🎨</div>
+            <div class="separator"></div>
+            <div class="server-icon" data-server="add">+</div>
+        </div>
+
+        <!-- Channel Sidebar -->
+        <div class="channel-sidebar">
+            <div class="server-header">My Server</div>
+            <div class="channel-list">
+                <div class="channel-category">Text Channels</div>
+                <div class="channel-item active" data-channel="general">
+                    <span class="icon">#</span>
+                    <span class="name">general</span>
+                </div>
+                <div class="channel-item" data-channel="random">
+                    <span class="icon">#</span>
+                    <span class="name">random</span>
+                    <span class="unread">3</span>
+                </div>
+                <div class="channel-item" data-channel="memes">
+                    <span class="icon">#</span>
+                    <span class="name">memes</span>
+                </div>
+                <div class="channel-item" data-channel="help">
+                    <span class="icon">#</span>
+                    <span class="name">help</span>
+                </div>
+
+                <div class="channel-category">Voice Channels</div>
+                <div class="channel-item" data-channel="voice-general">
+                    <span class="icon">🔊</span>
+                    <span class="name">General Voice</span>
+                </div>
+                <div class="channel-item" data-channel="voice-gaming">
+                    <span class="icon">🔊</span>
+                    <span class="name">Gaming</span>
+                </div>
+            </div>
+            <div class="user-panel">
+                <div class="user-avatar">U</div>
+                <div class="user-info">
+                    <div class="user-name">User</div>
+                    <div class="user-status">Online</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Main Chat Area -->
+        <div class="chat-area">
+            <div class="chat-header">
+                <span class="icon">#</span>
+                <span class="name">general</span>
+                <span class="description">General discussion for everyone</span>
+            </div>
+            <div class="messages-container" id="messagesContainer">
+                <div class="message">
+                    <div class="message-avatar">A</div>
+                    <div class="message-content">
+                        <div class="message-header">
+                            <span class="message-author">Admin</span>
+                            <span class="message-timestamp">Today at 10:00 AM</span>
+                        </div>
+                        <div class="message-text">Welcome to the server! 🎉</div>
+                    </div>
+                </div>
+                <div class="message">
+                    <div class="message-avatar">B</div>
+                    <div class="message-content">
+                        <div class="message-header">
+                            <span class="message-author">Bot</span>
+                            <span class="message-timestamp">Today at 10:05 AM</span>
+                        </div>
+                        <div class="message-text">This is a Discord clone! Feel free to chat and explore.</div>
+                    </div>
+                </div>
+            </div>
+            <div class="message-input-container">
+                <div class="message-input-wrapper">
+                    <textarea class="message-input" id="messageInput" placeholder="Message #general" rows="1"></textarea>
+                    <div class="input-actions">
+                        <div class="input-buttons">
+                            <button class="input-button">😀</button>
+                            <button class="input-button">📷</button>
+                            <button class="input-button">🎵</button>
+                            <button class="input-button">✏️</button>
+                        </div>
+                        <button class="input-button send" id="sendMessage">➤</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Members Sidebar -->
+        <div class="members-sidebar">
+            <div class="member-category">Online — 5</div>
+            <div class="member-item">
+                <div class="member-avatar" style="background-color: #5865f2;">A</div>
+                <div class="member-name admin">Admin</div>
+                <div class="member-status online"></div>
+            </div>
+            <div class="member-item">
+                <div class="member-avatar" style="background-color: #ed4245;">B</div>
+                <div class="member-name mod">Moderator</div>
+                <div class="member-status online"></div>
+            </div>
+            <div class="member-item">
+                <div class="member-avatar" style="background-color: #23a559;">C</div>
+                <div class="member-name">User1</div>
+                <div class="member-status online"></div>
+            </div>
+            <div class="member-item">
+                <div class="member-avatar" style="background-color: #f0b232;">D</div>
+                <div class="member-name">User2</div>
+                <div class="member-status idle"></div>
+            </div>
+            <div class="member-item">
+ <div class="member-avatar" style="background-color: #f23f43;">E</div>
+                <div class="member-name">User3</div>
+                <div class="member-status dnd"></div>
+            </div>
+
+            <div class="member-category">Offline — 3</div>
+            <div class="member-item">
+                <div class="member-avatar" style="background-color: #80848e;">F</div>
+                <div class="member-name">User4</div>
+                <div class="member-status offline"></div>
+            </div>
+            <div class="member-item">
+                <div class="member-avatar" style="background-color: #80848e;">G</div>
+                <div class="member-name">User5</div>
+                <div class="member-status offline"></div>
+            </div>
+            <div class="member-item">
+                <div class="member-avatar" style="background-color: #80848e;">H</div>
+                <div class="member-name">User6</div>
+                <div class="member-status offline"></div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // DOM Elements
+        const messageInput = document.getElementById('messageInput');
+        const sendMessageBtn = document.getElementById('sendMessage');
+        const messagesContainer = document.getElementById('messagesContainer');
+        const channelItems = document.querySelectorAll('.channel-item');
+        const serverIcons = document.querySelectorAll('.server-icon');
+        const messageInputWrapper = document.querySelector('.message-input-wrapper');
+
+        // Sample messages for each channel
+        const channelMessages = {
+            'general': [
+                { author: 'Admin', avatar: 'A', text: 'Welcome to the server! 🎉', time: 'Today at 10:00 AM' },
+                { author: 'Bot', avatar: 'B', text: 'This is a Discord clone! Feel free to chat and explore.', time: 'Today at 10:05 AM' }
+            ],
+            'random': [
+                { author: 'User1', avatar: 'C', text: 'Hey everyone! How are you?', time: 'Today at 10:15 AM' },
+                { author: 'User2', avatar: 'D', text: 'I'm doing great! Just finished a project.', time: 'Today at 10:20 AM' },
+                { author: 'User3', avatar: 'E', text: 'Nice! What did you build?', time: 'Today at 10:22 AM' }
+            ],
+            'memes': [
+                { author: 'User1', avatar: 'C', text: 'Check out this meme I found! 😂', time: 'Today at 11:00 AM' }
+            ],
+            'help': [
+                { author: 'Admin', avatar: 'A', text: 'Need help? Ask here!', time: 'Today at 9:00 AM' }
+            ]
+        };
+
+        // Sample members
+        const members = [
+            { name: 'Admin', avatar: 'A', status: 'online', role: 'admin' },
+            { name: 'Moderator', avatar: 'B', status: 'online', role: 'mod' },
+            { name: 'User1', avatar: 'C', status: 'online', role: 'member' },
+            [autoOpen: true]
+        ];
+
+        // Send message function
+        function sendMessage() {
+            const text = messageInput.value.trim();
+            if (!text) return;
+
+            const now = new Date();
+            const time = now.toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit', hour12: true });
+
+            const messageHTML = `
+                <div class="message">
+                    <div class="message-avatar">U</div>
+                    <div class="message-content">
+                        <div class="message-header">
+                            <span class="message-author">User</span>
+                            <span class="message-timestamp">Today at ${time}</span>
+                        </div>
+                        <div class="message-text">${escapeHTML(text)}</div>
+                    </div>
+                </div>
+            `;
+
+            messagesContainer.insertAdjacentHTML('beforeend', messageHTML);
+            messageInput.value = '';
+            messageInput.style.height = 'auto';
+            messagesContainer.scrollTop = messagesContainer.scrollHeight;
+        }
+
+        // Escape HTML to prevent XSS
+        function escapeHTML(str) {
+            const div = document.createElement('div');
+            div.textContent = str;
+            return div.innerHTML;
+        }
+
+        // Auto-resize textarea
+        messageInput.addEventListener('input', function() {
+            this.style.height = 'auto';
+            this.style.height = Math.min(this.scrollHeight, 200) + 'px';
+        });
+
+        // Send message on Enter (without Shift)
+        messageInput.addEventListener('keydown', function(e) {
+            if (e.key === 'Enter' && !e.shiftKey) {
+                e.preventDefault();
+                sendMessage();
+            }
+        });
+
+        // Send message button click
+        sendMessageBtn.addEventListener('click', sendMessage);
+
+        // Channel switching
+        channelItems.forEach(channel => {
+            channel.addEventListener('click', function() {
+                const channelName = this.dataset.channel;
+                const channelIcon = this.querySelector('.icon');
+                const channelNameEl = this.querySelector('.name');
+                const chatHeaderName = document.querySelector('.chat-header .name');
+                const chatHeaderDesc = document.querySelector('.chat-header .description');
+                const messageInputPlaceholder = messageInput.placeholder;
+
+                // Update active channel
+                document.querySelectorAll('.channel-item').forEach(c => c.classList.remove('active'));
+                this.classList.add('active');
+
+                // Update chat header
+                chatHeaderName.textContent = channelName;
+                chatHeaderDesc.textContent = `Channel for ${channelName}`;
+                messageInputPlaceholder = `Message #${channelName}`;
+                messageInput.placeholder = messageInputPlaceholder;
+
+                // Load messages for channel
+                messagesContainer.innerHTML = '';
+                if (channelMessages[channelName]) {
+                    channelMessages[channelName].forEach(msg => {
+                        const messageHTML = `
+                            <div class="message">
+                                <div class="message-avatar">${msg.avatar}</div>
+                                <div class="message-content">
+                                    <div class="message-header">
+                                        <span class="message-author">${msg.author}</span>
+                                        <span class="message-timestamp">${msg.time}</span>
+                                    </div>
+                                    <div class="message-text">${escapeHTML(msg.text)}</div>
+                                </div>
+                            </div>
+                        `;
+                        messagesContainer.insertAdjacentHTML('beforeend', messageHTML);
+                    });
+                }
+
+                // Update unread badge
+                const unreadEl = this.querySelector('.unread');
+                if (unreadEl) {
+                    unreadEl.remove();
+                }
+            });
+        });
+
+        // Server switching
+        serverIcons.forEach(icon => {
+            icon.addEventListener('clone', function() {
+                const serverName = this.dataset.server;
+
+                document.querySelectorAll('.server-icon').forEach(i => i.classList.remove('active'));
+                this.classList.add('active');
+
+                // Update server name in header
+                const serverHeader = document.querySelector('.server-header');
+                const serverNames = {
+                    'home': 'My Server',
+                    'gaming': 'Gaming Hub',
+                    'dev': 'Dev Community',
+                    'music': 'Music Lounge',
+                    'art': 'Art Studio',
+                    'add': 'Add Server'
+                };
+                serverHeader.textContent = serverNames[serverName] || 'My Server';
+            });
+        });
+
+        // Message reactions
+        document.querySelectorAll('.message').forEach(message => {
+            const messageActions = message.querySelector('.message-actions');
+            if (messageActions) {
+                messageActions.innerHTML = `
+                    <button class="message-action" onclick="toggleLike(this)">👍</button>
+                    <button class="message-action" onclick="toggleReact(this, '❤️')">❤️</button>
+                    <button class="message-action" onclick="toggleReact(this, '😂')">😂</button>
+                    <button class="message-action" onclick="toggleReact(this, '😮')">😮</button>
+            `;
+            }
+        });
+
+        function toggleLike(btn) {
+            btn.classList.toggle('liked');
+        }
+
+        function toggleReact(btn, emoji) {
+            btn.classList.toggle('liked');
+            btn.textContent = emoji;
+        }
+
+        // Members sidebar toggle (for mobile)
+        function toggleMembersSidebar() {
+            const membersSidebar = document.querySelector('.members-sidebar');
+            membersSidebar.style.display = membersSidebar.style.display === 'none' ? 'block' : 'none';
+        }
+
+        // Initialize
+        console.log('Discord Clone initialized!');
+    </script>
+</body>
+</html>
